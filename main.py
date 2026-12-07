@@ -65,7 +65,11 @@ class App:
                     self.log_text.see("end")
                     self.log_text.configure(state="disabled")
                 elif kind == "call":
-                    payload()
+                    try:
+                        payload()
+                    except Exception as e:
+                        traceback.print_exc()
+                        messagebox.showerror("오류", str(e))
         except queue.Empty:
             pass
         self.root.after(100, self.poll_events)
