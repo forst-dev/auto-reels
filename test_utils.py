@@ -210,6 +210,16 @@ class MediaTests(Base):
             utils.compose_final(p, CFG, out)
         self.assertEqual(os.path.getsize(out), size)
 
+    def test_tts_script_only_plan(self):
+        p = utils.create_project("대본만", "import", {}, {"title": "t", "script": "첫 문장\n\n둘째 문장"})
+
+        async def fake_tts(text, voice, rate, pitch, path):
+            make_audio(path, 1)
+        with mock.patch.object(utils, "_tts_save", fake_tts):
+            audio, srt = utils.generate_tts(p, CFG, "ko-KR-SunHiNeural", 0, 0, 0.3)
+        self.assertEqual([c[2] for c in utils.read_srt(srt)], ["첫 문장", "둘째 문장"])
+        self.assertTrue(os.path.exists(audio))
+
     def test_compose_failure_keeps_project(self):
         p = utils.create_project("실패", "import", {}, SAMPLE_PLAN)
         with self.assertRaises(FileNotFoundError):

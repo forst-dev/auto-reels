@@ -678,7 +678,11 @@ def generate_tts(project, cfg, voice, rate, pitch, gap=0.3, log=print):
     """장면별 나레이션을 Edge-TTS로 생성 → 하나의 MP3로 합치고 장면 자막 SRT를 만든다."""
     scenes = [s for s in project["plan"]["scenes"] if s["narration"].strip()]
     if not scenes:
-        raise ValueError("나레이션이 있는 장면이 없습니다. 기획을 먼저 작성하세요.")
+        # 장면 없이 전체 대본만 있는 기획: 대본 줄(문단)마다 하나의 나레이션/자막 구간
+        lines = [ln.strip() for ln in project["plan"].get("script", "").splitlines() if ln.strip()]
+        scenes = [{"narration": ln, "subtitle": ln} for ln in lines]
+    if not scenes:
+        raise ValueError("나레이션이 있는 장면이나 전체 대본이 없습니다. 기획을 먼저 작성하세요.")
     ndir = os.path.join(project_dir(project), "narration")
     parts_dir = os.path.join(ndir, "tts_parts")
     os.makedirs(parts_dir, exist_ok=True)
