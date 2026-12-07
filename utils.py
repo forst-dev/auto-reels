@@ -104,13 +104,18 @@ def load_config():
             cfg.update(read_json(CONFIG_PATH))
         except (OSError, ValueError):
             pass
-    if not cfg.get("gemini_api_key"):
-        cfg["gemini_api_key"] = os.environ.get("GEMINI_API_KEY", "")
     return cfg
+
+
+def gemini_api_key(cfg):
+    """설정의 API 키, 없으면 환경 변수 GEMINI_API_KEY (환경 변수 값은 config.json에 저장하지 않음)."""
+    return cfg.get("gemini_api_key") or os.environ.get("GEMINI_API_KEY", "")
 
 
 def save_config(cfg):
     write_json_atomic(CONFIG_PATH, cfg)
+    if os.path.exists(CONFIG_PATH + ".bak"):
+        os.remove(CONFIG_PATH + ".bak")
 
 
 def apply_tool_paths(cfg):

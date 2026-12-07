@@ -484,7 +484,7 @@ class App:
         cfg = dict(self.cfg)
 
         def work(p):
-            p["plan"] = utils.generate_plan_gemini(inputs, cfg["gemini_api_key"], cfg["gemini_model"])
+            p["plan"] = utils.generate_plan_gemini(inputs, utils.gemini_api_key(cfg), cfg["gemini_model"])
             p["source"] = "ai"
             utils.set_status(p, "plan", "done", "AI 재생성")
             utils.save_shooting_guide(p)
@@ -981,7 +981,7 @@ class App:
             cfg = dict(self.cfg)
 
             def work():
-                plan = utils.generate_plan_gemini(inputs, cfg["gemini_api_key"], cfg["gemini_model"])
+                plan = utils.generate_plan_gemini(inputs, utils.gemini_api_key(cfg), cfg["gemini_model"])
                 return utils.create_project(name_var.get().strip() or plan["title"], "ai", inputs, plan)
 
             def done(project):
