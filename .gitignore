@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# auto-reels 로컬 데이터 (API 키 / 프로젝트 / 출력물)
+config.json
+projects/*
+!projects/.gitkeep
+templates/*
+!templates/.gitkeep
+output/*
+!output/.gitkeep
+*.tmp
+*.bak
