@@ -449,7 +449,6 @@ class App:
         win = tk.Toplevel(self.root)
         win.title("장면 편집")
         win.transient(self.root)
-        win.grab_set()
         widgets = {}
         for i, key in enumerate(utils.SCENE_FIELDS[1:]):
             ttk.Label(win, text=utils.SCENE_LABELS[key]).grid(row=i, column=0, sticky="nw", **PAD)
@@ -480,6 +479,8 @@ class App:
         bar.grid(row=len(widgets), column=0, columnspan=2, sticky="e", **PAD)
         ttk.Button(bar, text="확인", command=ok).pack(side="left", padx=2)
         ttk.Button(bar, text="취소", command=win.destroy).pack(side="left", padx=2)
+        win.wait_visibility()
+        win.grab_set()
         win.wait_window()
         return result["ok"]
 
