@@ -107,12 +107,26 @@ class App:
             return
         self.flush_plan()
         pid = self.project["id"]
+        before = copy.deepcopy(self.project)
         draft = copy.deepcopy(self.project)
 
         def done(result):
-            utils.save_project(draft)
-            if self.project and self.project["id"] == pid:
-                self.project = draft
+            # 작업 중 저장된 다른 변경(이름, 영상 목록, 기획 등)은 유지하고 이 단계가 바꾼 항목만 반영
+            current = self.project and self.project["id"] == pid
+            if current:
+                self.flush_plan()
+            latest = self.project if current else utils.load_project(pid)
+            merged = copy.deepcopy(latest)
+            for key, value in draft.items():
+                if key == "status":
+                    for step_key, st in value.items():
+                        if st != before["status"].get(step_key):
+                            merged["status"][step_key] = st
+                elif value != before.get(key):
+                    merged[key] = value
+            utils.save_project(merged)
+            if current:
+                self.project = merged
                 self.show_project()
             self.refresh_list()
             if on_success:
