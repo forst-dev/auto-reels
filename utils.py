@@ -2,6 +2,7 @@
 
 import asyncio
 import copy
+import fnmatch
 import json
 import os
 import re
@@ -265,12 +266,20 @@ def generated_files(project):
     return items
 
 
-def _remove_tree_except(folder, keep):
+GENERATED_FILE_PATTERNS = ("project.json*", "shooting_guide.md*", "narration_tts*.mp3", "scene_*.mp3",
+                           "subtitles.srt*", "final_reel*.mp4", "*.tmp", "*.bak")
+
+
+def _remove_tree_except(folder, keep, only_generated=False):
+    """folder 아래 파일을 삭제한다. keep(원본)은 남기고, only_generated면 프로그램이 만든 파일 이름만 삭제한다."""
     for root, dirs, files in os.walk(folder, topdown=False):
         for name in files:
             path = os.path.join(root, name)
-            if os.path.normcase(os.path.abspath(path)) not in keep:
-                os.remove(path)
+            if os.path.normcase(os.path.abspath(path)) in keep:
+                continue
+            if only_generated and not any(fnmatch.fnmatch(name, pat) for pat in GENERATED_FILE_PATTERNS):
+                continue
+            os.remove(path)
         for name in dirs:
             path = os.path.join(root, name)
             if not os.listdir(path):
@@ -293,7 +302,7 @@ def delete_project(project, delete_generated=False, delete_draft=False):
     else:
         for d in (pdir, output_dir(project)):
             if os.path.isdir(d):
-                _remove_tree_except(d, keep)
+                _remove_tree_except(d, keep, only_generated=True)
     draft = project["capcut"].get("draft_path")
     if delete_draft and draft and project["capcut"].get("created_by_app") and os.path.isdir(draft):
         _remove_tree_except(draft, keep)
