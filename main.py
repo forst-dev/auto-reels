@@ -126,6 +126,7 @@ class App:
                 elif value != before.get(key):
                     merged[key] = value
             utils.save_project(merged)
+            utils.save_shooting_guide(merged)
             if current:
                 self.project = merged
                 self.show_project()
