@@ -495,7 +495,6 @@ class App:
         if not messagebox.askyesno("AI 재생성", "Gemini API를 다시 호출해 기획을 새로 생성합니다.\n"
                                    "현재 기획 내용은 덮어씌워집니다. 계속할까요?"):
             return
-        self.plan_dirty = False
         cfg = dict(self.cfg)
 
         def work(p):
