@@ -3,6 +3,7 @@
 import copy
 import json
 import os
+import re
 import queue
 import threading
 import tkinter as tk
@@ -751,8 +752,10 @@ class App:
             return
         text = self.srt_text.get("1.0", "end")
         cues = utils.parse_srt_text(text)
-        if not cues:
-            messagebox.showerror("형식 오류", "SRT 형식을 확인하세요.")
+        blocks = [b for b in re.split(r"\n\s*\n", text.replace("\r\n", "\n").strip()) if b.strip()]
+        if not cues or len(cues) != len(blocks):
+            messagebox.showerror("형식 오류", f"SRT 형식을 확인하세요. (구간 {len(blocks)}개 중 {len(cues)}개만 인식됨)\n"
+                                 "저장하지 않았습니다.")
             return
         if self.guarded(utils.write_srt, cues, srt) is None:
             self.log(f"자막 저장: {len(cues)}개 구간")
