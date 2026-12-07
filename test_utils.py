@@ -274,11 +274,14 @@ class CapCutTests(Base):
         self.assertEqual(meta["draft_name"], os.path.basename(path))
         self.assertEqual(p["status"]["capcut"]["state"], "done")
 
-        # 재생성: 덮어쓰기 요청 없으면 FileExistsError, 덮어쓰기 허용 시 같은 경로
-        with self.assertRaises(FileExistsError):
-            utils.create_capcut_draft(p, self.cfg, "my_template")
-        path2, _ = utils.create_capcut_draft(p, self.cfg, "my_template", overwrite=True)
-        self.assertEqual(path, path2)
+        # 재생성: 새 사본 요청 시 다른 이름, 덮어쓰기 시 현재(표시 중인) 초안 경로
+        path2, _ = utils.create_capcut_draft(p, self.cfg, "my_template")
+        self.assertNotEqual(path, path2)
+        self.assertTrue(os.path.isdir(path))
+        self.assertEqual(p["capcut"]["draft_path"], path2)
+        path3, _ = utils.create_capcut_draft(p, self.cfg, "my_template", overwrite=True)
+        self.assertEqual(path2, path3)
+        self.assertEqual(len(os.listdir(self.drafts)), 2)
 
     def test_existing_foreign_draft_untouched(self):
         p = self._project()

@@ -907,14 +907,15 @@ def create_capcut_draft(project, cfg, template_name, overwrite=False, log=print)
     _load_script(find_draft_json(src))
 
     prev = project["capcut"]
-    draft_name = f"reels_{project['id']}"
-    dst = os.path.join(drafts_dir, draft_name)
-    if os.path.exists(dst):
-        owned = prev.get("created_by_app") and os.path.normcase(prev.get("draft_path", "")) == os.path.normcase(dst)
-        if not (owned and overwrite):
-            if owned:
-                raise FileExistsError(dst)
-            draft_name = f"{draft_name}_{uuid.uuid4().hex[:4]}"
+    prev_path = prev.get("draft_path", "")
+    if overwrite and prev.get("created_by_app") and prev_path and os.path.isdir(prev_path):
+        dst = prev_path
+        draft_name = os.path.basename(os.path.normpath(dst))
+    else:
+        draft_name = f"reels_{project['id']}"
+        dst = os.path.join(drafts_dir, draft_name)
+        while os.path.exists(dst) or os.path.exists(dst + ".creating"):
+            draft_name = f"reels_{project['id']}_{uuid.uuid4().hex[:4]}"
             dst = os.path.join(drafts_dir, draft_name)
     staging = dst + ".creating"
     if os.path.exists(staging):
