@@ -844,6 +844,16 @@ def _clone_segment(script, seg, clone_main_material):
                 new["id"] = _new_id()
                 id_map[mat["id"]] = new["id"]
                 mats.append(new)
+                # 텍스트 템플릿은 하위 텍스트 머티리얼도 복제해야 장면별 자막이 서로 덮어쓰지 않는다
+                for res in new.get("text_info_resources") or []:
+                    texts = script.imported_materials.get("texts", [])
+                    for sub in list(texts):
+                        if sub.get("id") == res.get("text_material_id"):
+                            sub_new = copy.deepcopy(sub)
+                            sub_new["id"] = _new_id()
+                            texts.append(sub_new)
+                            res["text_material_id"] = sub_new["id"]
+                            break
     raw["extra_material_refs"] = [id_map.get(i, i) for i in raw.get("extra_material_refs", [])]
     raw["material_id"] = id_map.get(raw["material_id"], raw["material_id"])
     cls = ImportedMediaSegment if "source_timerange" in raw and raw["source_timerange"] else ImportedSegment

@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import types
 import unittest
 from unittest import mock
 
@@ -282,6 +283,18 @@ class CapCutTests(Base):
         path3, _ = utils.create_capcut_draft(p, self.cfg, "my_template", overwrite=True)
         self.assertEqual(path2, path3)
         self.assertEqual(len(os.listdir(self.drafts)), 2)
+
+    def test_clone_text_template_copies_child_texts(self):
+        script = types.SimpleNamespace(imported_materials={
+            "text_templates": [{"id": "T", "text_info_resources": [{"text_material_id": "X"}]}],
+            "texts": [{"id": "X", "content": "{}"}]})
+        seg = types.SimpleNamespace(export_json=lambda: {
+            "id": "s", "material_id": "T", "extra_material_refs": [], "target_timerange": {"start": 0, "duration": 1}})
+        clone = utils._clone_segment(script, seg, True)
+        tpl = next(t for t in script.imported_materials["text_templates"] if t["id"] == clone.material_id)
+        child = tpl["text_info_resources"][0]["text_material_id"]
+        self.assertNotEqual(child, "X")
+        self.assertIn(child, [t["id"] for t in script.imported_materials["texts"]])
 
     def test_existing_foreign_draft_untouched(self):
         p = self._project()
