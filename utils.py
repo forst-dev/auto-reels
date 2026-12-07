@@ -988,12 +988,21 @@ def create_capcut_draft(project, cfg, template_name, overwrite=False, log=print)
         if os.path.exists(other):
             shutil.copy2(json_path, other)
         _update_draft_meta(staging, dst, draft_name, total_us)
+        old = None
         if os.path.exists(dst):
-            shutil.rmtree(dst)
-        os.replace(staging, dst)
+            old = f"{dst}.old_{uuid.uuid4().hex[:6]}"
+            os.replace(dst, old)
+        try:
+            os.replace(staging, dst)
+        except Exception:
+            if old:
+                os.replace(old, dst)
+            raise
     except Exception:
         shutil.rmtree(staging, ignore_errors=True)
         raise
+    if old:
+        shutil.rmtree(old, ignore_errors=True)
 
     project["capcut"] = {"template": template_name, "draft_name": draft_name, "draft_path": dst,
                          "created_by_app": True}
