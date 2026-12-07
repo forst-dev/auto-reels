@@ -165,17 +165,23 @@ class ProjectTests(Base):
         old_export = os.path.join(utils.output_dir(p), "old_export.mp4")
         shutil.copy(clip, old_export)
         _write(os.path.join(utils.output_dir(p), "final_reel.mp4"), "generated")
+        lookalikes = [os.path.join(utils.project_dir(p), n) for n in ("final_reel_user_copy.mp4", "user-notes.bak",
+                                                                      "subtitles.srt")]
+        for path in lookalikes:
+            _write(path, "user")
         p["final"]["silent_video"] = silent
         utils.save_project(p)
         utils.delete_project(p, delete_generated=False)
         self.assertEqual(utils.list_projects(), [])
         self.assertTrue(os.path.isdir(utils.project_dir(p)))
         utils.delete_project(p, delete_generated=True)
-        self.assertFalse(os.path.exists(utils.project_dir(p)))
         self.assertTrue(os.path.exists(clip))
         self.assertTrue(os.path.exists(silent))
         self.assertTrue(os.path.exists(old_export), "이전 무음 출력(사용자 파일)이 삭제됨")
         self.assertFalse(os.path.exists(os.path.join(utils.output_dir(p), "final_reel.mp4")))
+        for path in lookalikes:
+            self.assertTrue(os.path.exists(path), path)
+        self.assertFalse(os.path.exists(os.path.join(utils.project_dir(p), "project.json")))
 
 
 class MediaTests(Base):

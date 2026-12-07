@@ -2,7 +2,6 @@
 
 import asyncio
 import copy
-import fnmatch
 import json
 import os
 import re
@@ -266,8 +265,11 @@ def generated_files(project):
     return items
 
 
-GENERATED_FILE_PATTERNS = ("project.json*", "shooting_guide.md*", "narration_tts*.mp3", "scene_*.mp3",
-                           "subtitles.srt*", "final_reel*.mp4", "*.tmp", "*.bak")
+# 프로그램이 만드는 파일의 정확한 상대 경로 (프로젝트/출력 폴더 기준). 그 외 파일은 삭제하지 않는다.
+GENERATED_FILE_RE = re.compile(
+    r"project\.json(\.tmp|\.bak|\.deleted_\d+)?|shooting_guide\.md"
+    r"|narration/narration_tts(\.tmp)?\.mp3|narration/tts_parts/scene_\d+\.mp3"
+    r"|narration/subtitles\.srt(\.tmp)?|final_reel(\.tmp)?\.mp4")
 
 
 def _remove_tree_except(folder, keep, only_generated=False):
@@ -277,7 +279,8 @@ def _remove_tree_except(folder, keep, only_generated=False):
             path = os.path.join(root, name)
             if os.path.normcase(os.path.abspath(path)) in keep:
                 continue
-            if only_generated and not any(fnmatch.fnmatch(name, pat) for pat in GENERATED_FILE_PATTERNS):
+            rel = os.path.relpath(path, folder).replace(os.sep, "/")
+            if only_generated and not GENERATED_FILE_RE.fullmatch(rel):
                 continue
             os.remove(path)
         for name in dirs:
