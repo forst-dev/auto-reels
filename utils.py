@@ -1037,9 +1037,11 @@ def compose_final(project, cfg, silent_video, log=print):
         vf += f",tpad=stop_mode=clone:stop_duration={a['duration'] - v['duration']:.3f}"
         log(f"나레이션이 영상보다 {a['duration'] - v['duration']:.1f}초 길어 마지막 프레임을 연장합니다.")
     out_dir = output_dir(project)
-    os.makedirs(out_dir, exist_ok=True)
     out = os.path.join(out_dir, "final_reel.mp4")
     tmp = os.path.join(out_dir, "final_reel.tmp.mp4")
+    if os.path.normcase(silent_video) in (os.path.normcase(os.path.abspath(out)), os.path.normcase(os.path.abspath(tmp))):
+        raise ValueError(f"선택한 영상이 최종 출력 경로와 같습니다. 다른 이름으로 저장한 무음 영상을 선택하세요.\n{out}")
+    os.makedirs(out_dir, exist_ok=True)
     log("FFmpeg 합성 중...")
     run_cmd([cfg.get("ffmpeg_path") or "ffmpeg", "-y", "-hide_banner", "-i", silent_video, "-i", audio,
              "-filter_complex", f"[0:v]{vf}[v];[1:a]aresample=48000,apad[a]",

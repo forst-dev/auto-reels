@@ -203,6 +203,12 @@ class MediaTests(Base):
         self.assertTrue(info["has_audio"])
         self.assertAlmostEqual(info["duration"], 4, delta=0.2)
         self.assertEqual(os.path.basename(out), "final_reel.mp4")
+        # 무음 영상이 이미 최종 출력 경로에 있으면 덮어쓰지 않고 거부
+        shutil.copy(silent, out)
+        size = os.path.getsize(out)
+        with self.assertRaises(ValueError):
+            utils.compose_final(p, CFG, out)
+        self.assertEqual(os.path.getsize(out), size)
 
     def test_compose_failure_keeps_project(self):
         p = utils.create_project("실패", "import", {}, SAMPLE_PLAN)
