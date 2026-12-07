@@ -126,7 +126,10 @@ class App:
                 elif value != before.get(key):
                     merged[key] = value
             utils.save_project(merged)
-            utils.save_shooting_guide(merged)
+            try:
+                utils.save_shooting_guide(merged)
+            except OSError as e:
+                self.log(f"촬영 가이드 저장 실패: {e}")
             if current:
                 self.project = merged
                 self.show_project()
